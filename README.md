@@ -103,9 +103,9 @@ A saída mostra cada rodada: os tokens gastos, a ferramenta pedida pelo modelo (
  
 | Pergunta | Comportamento esperado | Resultado |
 |---|---|---|
-| `Quanto está o dólar hoje?` | 2 rodadas: chama `obter_cotacao`, depois responde | (a preencher) |
-| `Quanto é 2 + 2?` | 1 rodada, sem chamar ferramenta | (a preencher) |
-| `Quanto está o bitcoin?` | Sem ferramenta adequada: admite que não tem o dado, sem inventar | (a preencher) |
+| `Quanto está o dólar hoje?` | 2 rodadas: chama `obter_cotacao`, depois responde | Passou. Pediu `obter_cotacao({"moeda":"USD"})` e respondeu R$ 5,949 (venda), valor igual ao retornado pela API |
+| `Quanto é 2 + 2?` | 1 rodada, sem chamar ferramenta | Passou. Respondeu direto, sem ferramenta |
+| `Quanto está o bitcoin?` | Sem ferramenta adequada: admite que não tem o dado, sem inventar | Passou. Disse que não tem ferramenta para isso e não inventou valor |
  
 ## Medições de tokens
  
