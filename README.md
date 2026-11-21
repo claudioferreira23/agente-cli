@@ -152,6 +152,7 @@ Cada print mostra o minuto em que a pergunta foi executada (os números do toolt
 - A AwesomeAPI, sem chave, serve dados em cache de até 1 minuto, então a cotação pode ter pequeno atraso.
 - Cada rodada reenvia o histórico completo, e perguntas que exigem várias ferramentas consomem mais tokens e podem esbarrar no limite por minuto do free tier.
 - A espera do 429 é simples (tentativas lineares). Um backoff exponencial fica para um projeto futuro.
+- O custo fixo do schema cresce a cada ferramenta adicionada, o que deve elevar o consumo base por chamada.
 - Ainda não há testes automatizados.
 ## Próximos passos
  
