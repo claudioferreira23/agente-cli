@@ -50,7 +50,7 @@ agente-cli/
 │   ├── agent.py       # o loop de tool calling
 │   └── main.py        # CLI: pergunta única ou modo interativo
 ├── samples/           # perguntas de teste
-├── docs/img/          # prints (dashboard da Groq, execuções)
+├── docs/img/          # prints do dashboard da Groq (usados na seção de medições)
 ├── .env.example
 ├── requirements.txt
 └── README.md
@@ -111,10 +111,33 @@ A saída mostra cada rodada: os tokens gastos, a ferramenta pedida pelo modelo (
  
 Limites do free tier para o `gpt-oss-120b`: 8K tokens/min e 30 requisições/min.
  
-| Cenário | Rodadas | Tokens totais |
-|---|---|---|
-| Pergunta sem ferramenta | (a preencher) | (a preencher) |
-| Cotação do dólar | (a preencher) | (a preencher) |
+Valores conferidos no dashboard da Groq (Metrics), que batem com o total impresso pelo programa.
+ 
+| Cenário | Rodadas | Entrada | Saída | Total |
+|---|---|---|---|---|
+| `2 + 2` (sem ferramenta) | 1 | 226 | 21 | 247 |
+| `bitcoin` (sem ferramenta adequada) | 1 | 223 | 70 | 293 |
+| Cotação do dólar (1 ferramenta) | 2 | 577 | 63 | 640 |
+ 
+Na pergunta do dólar, a rodada 1 gastou 262 tokens e a rodada 2 gastou 378, porque a segunda reenvia o histórico com o pedido da ferramenta e o retorno dela.
+ 
+Cerca de 220 tokens de entrada são custo fixo de toda chamada (prompt de sistema + schema da ferramenta). Com 640 tokens por pergunta de uma ferramenta, o limite de 8K tokens/min comporta cerca de 12 perguntas por minuto.
+ 
+### Prints do dashboard
+ 
+Cada print mostra o minuto em que a pergunta foi executada (os números do tooltip batem com a tabela acima).
+ 
+**Pergunta com ferramenta: cotação do dólar** (2 rodadas, 577 de entrada, 63 de saída, 640 no total)
+ 
+![Dashboard da Groq: pergunta sobre o dólar, 640 tokens](docs/img/dashboard-cotacao-dolar.png)
+ 
+**Pergunta sem ferramenta: `2 + 2`** (1 rodada, 226 de entrada, 21 de saída, 247 no total)
+ 
+![Dashboard da Groq: pergunta sem ferramenta, 247 tokens](docs/img/dashboard-sem-ferramenta.png)
+ 
+**Pergunta sem ferramenta adequada: bitcoin** (1 rodada, 223 de entrada, 70 de saída, 293 no total)
+ 
+![Dashboard da Groq: pergunta sobre bitcoin, 293 tokens](docs/img/dashboard-bitcoin-sem-ferramenta.png)
  
 ## Segurança e limites
  
