@@ -128,6 +128,15 @@ Valores conferidos no dashboard da Groq (Metrics), que batem com o total impress
 Na pergunta do dólar, a rodada 1 gastou 262 tokens e a rodada 2 gastou 378, porque a segunda reenvia o histórico com o pedido da ferramenta e o retorno dela.
  
 Cerca de 220 tokens de entrada são custo fixo de toda chamada (prompt de sistema + schema da ferramenta). Com 640 tokens por pergunta de uma ferramenta, o limite de 8K tokens/min comporta cerca de 12 perguntas por minuto.
+
+Os valores acima foram medidos com apenas `obter_cotacao`. Depois de adicionar `listar_arquivos` e `ler_arquivo`, o total impresso pelo programa (ainda não conferido no dashboard) subiu cerca de 100 tokens por chamada:
+
+| Cenário | Rodadas | Total antes | Total com 3 ferramentas |
+|---|---|---|---|
+| `2 + 2` (sem ferramenta) | 1 | 247 | 350 |
+| Cotação do dólar (1 ferramenta) | 2 | 640 | 846 |
+
+Com cerca de 850 tokens por pergunta de uma ferramenta, o limite de 8K tokens/min passa a comportar cerca de 9 perguntas por minuto.
  
 ### Prints do dashboard
  
