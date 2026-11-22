@@ -49,7 +49,7 @@ agente-cli/
 │   ├── tools.py       # schema (o que o modelo vê) + função Python (o que roda)
 │   ├── agent.py       # o loop de tool calling
 │   └── main.py        # CLI: pergunta única ou modo interativo
-├── samples/           # perguntas de teste
+├── samples/           # perguntas de teste; pasta padrão das ferramentas de arquivos
 ├── docs/img/          # prints do dashboard da Groq (usados na seção de medições)
 ├── .env.example
 ├── requirements.txt
@@ -80,6 +80,8 @@ cp .env.example .env     # preencha GROQ_API_KEY
 | `MAX_ITERACOES` | `5` | Máximo de rodadas do loop |
 | `MAX_CHARS_TOOL` | `4000` | Tamanho máximo do retorno de uma ferramenta, em caracteres |
 | `MAX_TENTATIVAS_429` | `3` | Tentativas em caso de rate limit |
+| `PASTA_PERMITIDA` | `samples` | Única pasta acessível pelas ferramentas de arquivos (relativa à raiz do projeto) |
+| `MAX_ITENS_LISTAGEM` | `100` | Máximo de itens devolvidos por `listar_arquivos` |
  
 Variáveis definidas no terminal têm prioridade sobre o `.env`.
  
