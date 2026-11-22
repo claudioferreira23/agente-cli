@@ -97,6 +97,39 @@ def listar_arquivos(caminho: str = ".") -> str:
     )
 
 
+def ler_arquivo(caminho: str) -> str:
+    """Lê um arquivo de texto (UTF-8) dentro da pasta permitida. Retorna uma string JSON."""
+    alvo = _resolver_caminho(caminho)
+    if not alvo.is_file():
+        raise IsADirectoryError(f"'{caminho}' não é um arquivo.")
+
+    # Lê só o necessário: o retorno inteiro precisa caber em MAX_CHARS_TOOL,
+    # e sobra uma margem para as outras chaves do JSON.
+    limite = max(config.MAX_CHARS_TOOL - 200, 0)
+    with alvo.open("rb") as f:
+        bruto = f.read(limite * 4 + 4)  # até 4 bytes por caractere em UTF-8
+    if b"\x00" in bruto:
+        raise ValueError(f"'{caminho}' parece ser um arquivo binário.")
+    tamanho = alvo.stat().st_size
+    try:
+        texto = bruto.decode("utf-8")
+    except UnicodeDecodeError as e:
+        # Tolerado apenas quando o corte da leitura partiu um caractere nos últimos bytes.
+        if len(bruto) == tamanho or e.start < len(bruto) - 4:
+            raise ValueError(f"'{caminho}' não é um arquivo de texto UTF-8.") from None
+        texto = bruto[: e.start].decode("utf-8")
+
+    truncado = len(texto) > limite or len(bruto) < tamanho
+    return json.dumps(
+        {
+            "arquivo": _relativo(alvo),
+            "bytes": tamanho,
+            "truncado": truncado,
+            "conteudo": texto[:limite],
+        },
+        ensure_ascii=False,
+    )
+
 
 # O que o modelo enxerga. A descrição é o que ele usa para decidir QUANDO chamar.
 TOOLS_SCHEMA = [
@@ -141,10 +174,28 @@ TOOLS_SCHEMA = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "ler_arquivo",
+            "description": "Lê o conteúdo de um arquivo de texto da pasta de trabalho do usuário.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "caminho": {
+                        "type": "string",
+                        "description": "Caminho do arquivo, relativo à pasta de trabalho.",
+                    }
+                },
+                "required": ["caminho"],
+            },
+        },
+    },
 ]
 
 # Nome que o modelo usa -> função Python que executa.
 TOOLS_REGISTRY = {
     "obter_cotacao": obter_cotacao,
     "listar_arquivos": listar_arquivos,
+    "ler_arquivo": ler_arquivo,
 }
