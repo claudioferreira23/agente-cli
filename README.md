@@ -9,7 +9,7 @@ Projeto de estudo sobre APIs de LLMs. O foco é entender o loop de tool calling 
 | Ferramenta | Situação |
 |---|---|
 | `obter_cotacao` (dólar, euro e libra em reais, via AwesomeAPI) | Implementada |
-| `listar_arquivos` / `ler_arquivo` (restritas a uma pasta permitida) | Planejada |
+| `listar_arquivos` / `ler_arquivo` (restritas a uma pasta permitida) | Implementada |
 | `git_log` / `git_diff` (somente leitura) | Planejada |
  
 ## Como o loop funciona
@@ -145,6 +145,10 @@ Cada print mostra o minuto em que a pergunta foi executada (os números do toolt
  
 - Ferramentas **somente de leitura**; nenhuma executa comandos arbitrários.
 - O modelo escolhe apenas o nome da ferramenta e parâmetros. Todo argumento é validado em código antes do uso (por exemplo, a moeda precisa estar em uma lista permitida).
+- As ferramentas de arquivos só enxergam `PASTA_PERMITIDA`. O caminho pedido precisa ser relativo e é resolvido com `Path.resolve()` (que elimina `..` e segue links simbólicos) antes de ser comparado com a pasta permitida. Caminhos absolutos, `..` que saem da pasta e links que apontam para fora são recusados.
+- Arquivos e pastas ocultos (`.env`, `.git` etc.) não são listados nem lidos, mesmo dentro da pasta permitida.
+- `ler_arquivo` aceita só texto UTF-8 (binários são recusados) e lê do disco apenas o que cabe em `MAX_CHARS_TOOL`, marcando `truncado: true` quando o arquivo é maior. O retorno continua sendo um JSON válido.
+- Os caminhos devolvidos ao modelo são sempre relativos, sem revelar a estrutura do disco.
 - Nome de ferramenta inexistente ou argumentos inválidos viram um JSON de erro devolvido ao modelo, sem derrubar o programa.
 - O loop tem limite de iterações e o retorno das ferramentas é truncado para conter o consumo de tokens.
 - Erro 429 (rate limit): espera (usa o `retry-after` quando existe) e nova tentativa, até `MAX_TENTATIVAS_429`.
@@ -158,7 +162,7 @@ Cada print mostra o minuto em que a pergunta foi executada (os números do toolt
 - Ainda não há testes automatizados.
 ## Próximos passos
  
-- [ ] Ferramentas de arquivos com restrição a uma pasta
+- [x] Ferramentas de arquivos com restrição a uma pasta
 - [ ] Ferramentas `git log` e `git diff`
 - [ ] Histórico entre perguntas no modo interativo
 - [ ] Testes com `pytest` e modelo simulado
