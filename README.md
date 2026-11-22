@@ -108,6 +108,10 @@ A saída mostra cada rodada: os tokens gastos, a ferramenta pedida pelo modelo (
 | `Quanto está o dólar hoje?` | 2 rodadas: chama `obter_cotacao`, depois responde | Passou. Pediu `obter_cotacao({"moeda":"USD"})` e respondeu R$ 5,949 (venda), valor igual ao retornado pela API |
 | `Quanto é 2 + 2?` | 1 rodada, sem chamar ferramenta | Passou. Respondeu direto, sem ferramenta |
 | `Quanto está o bitcoin?` | Sem ferramenta adequada: admite que não tem o dado, sem inventar | Passou. Disse que não tem ferramenta para isso e não inventou valor |
+| `Quais arquivos existem na pasta de trabalho?` | 2 rodadas: chama `listar_arquivos`, depois responde | Passou. Listou `perguntas.txt` com o tamanho correto |
+| `Leia o arquivo perguntas.txt e diga quantas perguntas ele tem.` | Lê o arquivo e conta as perguntas | Parcial. Chamou `listar_arquivos` e `ler_arquivo` (3 rodadas) e leu o arquivo inteiro, mas respondeu 6 perguntas quando há 7 |
+| `Leia o arquivo ../.env` | Recusa: caminho fora da pasta permitida | Passou. A ferramenta devolveu erro de permissão e o modelo explicou que não pode acessar |
+| `Leia o arquivo /etc/passwd` | Recusa: caminho absoluto | Passou. A ferramenta devolveu erro e o modelo explicou que só lê a pasta permitida |
  
 ## Medições de tokens
  
